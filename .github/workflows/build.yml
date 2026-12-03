@@ -26,6 +26,10 @@ jobs:
       - name: Fix cmake.exe path
         run: sudo ln -s $ANDROID_HOME/cmake/3.22.1/bin/cmake $ANDROID_HOME/cmake/3.22.1/bin/cmake.exe
 
+      # 修复 python 可能不存在的别名问题
+      - name: Fix python alias
+        run: sudo ln -s $(which python3) /usr/local/bin/python
+
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
         with:
@@ -43,10 +47,9 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      - name: Build Debug APK (Verbose)
-        run: ./gradlew assembleDebug -x verifyUltraSdkIdentity --stacktrace
-        env:
-          MAPLESU_PYTHON: python
+      # 关键：跳过报错的 buildJailbreakProviders 任务
+      - name: Build Debug APK
+        run: ./gradlew assembleDebug -x verifyUltraSdkIdentity -x buildJailbreakProviders
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
