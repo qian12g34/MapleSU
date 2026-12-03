@@ -18,7 +18,6 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      # 直接使用 sdkmanager 安装 NDK 和 CMake，跳过有问题的 setup-android 动作
       - name: Install Android SDK packages
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;26.1.10909125" "ndk;28.2.13676358" "ndk;29.0.14206865" "cmake;3.22.1"
@@ -40,6 +39,10 @@ jobs:
 
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
+
+      # 新增步骤：提前创建缺失的构建临时目录
+      - name: Prepare Build Directories
+        run: mkdir -p .build/manager-inputs/sdk
 
       - name: Build Debug APK
         run: ./gradlew assembleDebug
