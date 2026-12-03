@@ -23,7 +23,6 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;26.1.10909125" "ndk;28.2.13676358" "ndk;29.0.14206865" "cmake;3.22.1"
           echo "y" | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses
 
-      # 关键改动：创建 cmake.exe 到 cmake 的软链接
       - name: Fix cmake.exe path
         run: sudo ln -s $ANDROID_HOME/cmake/3.22.1/bin/cmake $ANDROID_HOME/cmake/3.22.1/bin/cmake.exe
 
@@ -44,8 +43,10 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      - name: Build Debug APK (Skip verification)
-        run: ./gradlew assembleDebug -x verifyUltraSdkIdentity
+      - name: Build Debug APK (Verbose)
+        run: ./gradlew assembleDebug -x verifyUltraSdkIdentity --stacktrace
+        env:
+          MAPLESU_PYTHON: python
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
