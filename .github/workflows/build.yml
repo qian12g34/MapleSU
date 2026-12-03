@@ -26,10 +26,6 @@ jobs:
       - name: Fix cmake.exe path
         run: sudo ln -s $ANDROID_HOME/cmake/3.22.1/bin/cmake $ANDROID_HOME/cmake/3.22.1/bin/cmake.exe
 
-      # 修复 python 可能不存在的别名问题
-      - name: Fix python alias
-        run: sudo ln -s $(which python3) /usr/local/bin/python
-
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
         with:
@@ -47,7 +43,12 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      # 关键：跳过报错的 buildJailbreakProviders 任务
+      # 关键改动：手动伪造一个空的 build.json 喂给它
+      - name: Fake Jailbreak Providers File
+        run: |
+          mkdir -p manager/build/jailbreakProviders
+          echo "{}" > manager/build/jailbreakProviders/build.json
+
       - name: Build Debug APK
         run: ./gradlew assembleDebug -x verifyUltraSdkIdentity -x buildJailbreakProviders
 
